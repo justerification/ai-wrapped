@@ -18,7 +18,7 @@ const fresh = i => {
   s.querySelector('.mid').classList.remove('picked'); s.querySelectorAll('.opt').forEach(b => b.classList.remove('me')); k.told = false;
 };
 // What leaves a card, in the order it sits on the page. Each is moved on top of its own entrance, so an early skip never makes anything jump.
-const parts = s => [...s.querySelectorAll('.top,.word,.crowd>.c,figure,.pair>svg,.mid>.l,.in>.l,.months,.day,.race,.night,.many,.alone,.post,.dots,.opts,.lead,.bar,.tips>.l')].filter(e => !e.parentElement.closest('figure,.lead,.bar,.post') && e.getClientRects().length);
+const parts = s => [...s.querySelectorAll('.top,.word,.crowd>.c,figure,.pair>svg,.mid>.l,.in>.l,.ans>.l,.months,.day,.ticks,.race,.night,.many,.alone,.post,.dots,.opts,.lead,.bar,.tips>.l')].filter(e => !e.parentElement.closest('figure,.lead,.bar,.post') && e.getClientRects().length);
 const EASE = 'cubic-bezier(.6,0,.25,1)'; let moves = [], tidy = 0;
 const settle = () => { clearTimeout(tidy); moves.forEach(m => m.cancel()); moves = []; edge.classList.remove('go'); secs.forEach((x, j) => { if (j != at) x.classList.remove('out', 'live'); }); };
 function go(i) {
@@ -86,5 +86,5 @@ const prepare = () => {
 const start = () => { if (at >= 0) return; prepare(); go(0); was = performance.now(); requestAnimationFrame(loop); };
 Promise.race([document.fonts.load('900 100px Wrapped').then(() => document.fonts.ready), new Promise(r => setTimeout(r, 2500))]).then(start, start);
 // For the checks and the video
-self.wrapped = {go, answer, cards, get at() { return at; }, get t() { return t; }};
+self.wrapped = {go, answer, cards, parts, get at() { return at; }, get t() { return t; }};
 }

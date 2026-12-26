@@ -104,6 +104,7 @@ Run the checks, and look at the pictures they make yourself. In the `film` line,
 
 ```
 node SKILL/scripts/studio.mjs fit ME/page
+node SKILL/scripts/studio.mjs leave ME/page
 node SKILL/scripts/studio.mjs controls ME/page
 node SKILL/scripts/studio.mjs film ME/page ME/film.png 0:3500:next 1:700:next 3:2500:1 4:3000:back
 node SKILL/scripts/studio.mjs picture ME/page "ME/card to post.png"

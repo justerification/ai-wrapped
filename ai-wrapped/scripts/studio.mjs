@@ -2,6 +2,7 @@
 // studio.mjs: makes and checks an AI Wrapped. Needs Node 22 or newer and Google Chrome (or Chromium, or Edge).
 //   node studio.mjs new <folder> [--sample]        a fresh folder with the page in it
 //   node studio.mjs fit <folder>                    is every piece of text and every picture inside the screen?
+//   node studio.mjs leave <folder>                  when a card goes, does everything on it go too?
 //   node studio.mjs strip <folder> <out.png> 1:900 3:2500 3:5000   exact moments side by side (card:milliseconds, cards count from 0)
 //        COLS=4 WIDTH=300 before the command sets how many side by side and how wide. A question shows its answer after 3200 ms, all of it by about 7500.
 //   node studio.mjs film <folder> <out.png> 4:3000:next 5:700:next 3:2500:1   changes as they really play (card:wait:next, back, or an answer). W=390 H=780 before the command films a phone
@@ -156,6 +157,18 @@ if(w)o.push('card '+i+(ans?' answer':'')+': "'+(w[0].innerText?.trim().replace(/
     if (bad) process.exitCode = 1;
   },
 
+  // When a card goes, does every single thing on it go too? Anything named here would be left standing.
+  async leave([folder]) {
+    const b = await browser(); try {
+      await b.go(page(folder, 0)); await z(400); await b.run(`document.head.insertAdjacentHTML('beforeend','<style>section *{animation:none!important}</style>')`);
+      const [n, left] = await b.run(`(async()=>{const o=new Set();let n=0;for(let i=0;i<wrapped.cards.length;i++)for(const ans of wrapped.cards[i].quiz!=null?[0,1]:[0]){wrapped.go(i?0:1);wrapped.go(i);await new Promise(r=>setTimeout(r,4));const s=document.querySelector('section.on');
+if(ans){s.querySelector('.ask').hidden=s.querySelector('.opts').hidden=true;s.querySelector('.said').textContent='It was';s.querySelector('.ans').hidden=false}const P=wrapped.parts(s);
+for(const e of s.querySelectorAll('.in *')){if(!e.getClientRects().length||e.closest('svg')&&e.tagName!='svg')continue;const c=getComputedStyle(e);if(e.tagName!='svg'&&![...e.childNodes].some(t=>t.nodeType==3&&t.textContent.trim())&&c.borderTopWidth=='0px'&&c.backgroundColor=='rgba(0, 0, 0, 0)')continue;
+n++;if(!P.some(p=>p.contains(e)))o.add('card '+i+(ans?' answer':'')+': "'+((e.textContent||'').trim().slice(0,30)||(e.closest('.c,.word,.day')||e).className)+'"')}}return [n,[...o]]})()`);
+      say(left.length ? `Left standing when the card goes:\n${left.join('\n')}\nAdd it to the list called parts in play.js.` : `Everything leaves with its card (${n} things looked at).`); if (left.length) process.exitCode = 1;
+    } finally { await b.close(); }
+  },
+
   async controls([folder]) {
     let b = await browser({w: 390, h: 780}); const o = []; const ok = (n, good, extra = '') => { o.push(`${good ? 'ok  ' : 'BAD '} ${n}${extra ? ' (' + extra + ')' : ''}`); if (!good) process.exitCode = 1; };
     try {
@@ -251,5 +264,5 @@ if(w)o.push('card '+i+(ans?' answer':'')+': "'+(w[0].innerText?.trim().replace(/
 };
 const bail = () => { for (const {ch, dir} of open) { ch.kill('SIGKILL'); try { fs.rmSync(dir, {recursive: true, force: true}); } catch {} } };
 for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => { bail(); process.exit(1); });
-if (!DO[cmd]) { say(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 14).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(cmd ? 1 : 0); }
+if (!DO[cmd]) { say(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 15).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(cmd ? 1 : 0); }
 try { await DO[cmd](args); } catch (e) { console.error(String(e.message || e)); process.exitCode = 1; } finally { bail(); }
