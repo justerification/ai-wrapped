@@ -184,7 +184,7 @@ def gather(o):
     return read, typed, note
 
 def count(o):
-    os.makedirs(o.out, exist_ok=True); read, typed, note = gather(o)
+    read, typed, note = gather(o)
     tz = ZoneInfo(o.tz) if o.tz else None
     L = lambda t: dt.datetime.fromtimestamp(t, tz)
     day = lambda t: L(t).strftime('%Y-%m-%d')
@@ -327,7 +327,15 @@ def by_sort(o):
         t = sum(c.values()) or 1; res[key] = dict(hours={k: round(v, 1) for k, v in c.most_common()}, percent={k: round(100 * v / t) for k, v in c.most_common()}, hours_not_sorted=round(left, 1))
     json.dump(res, open(os.path.join(o.out, 'by-kind.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False); print(json.dumps(res, indent=1, ensure_ascii=False))
 
+def lock(folder):
+    """Private messages end up in this folder, so only its owner may open it. (On Windows a person's own folders already work that way.)"""
+    os.umask(0o077); os.makedirs(folder, mode=0o700, exist_ok=True)
+    if os.name == 'posix':
+        os.chmod(folder, 0o700)
+        for f in ('numbers.json', 'private.json', 'to-read.md', 'sorted.json', 'by-kind.json'):
+            if os.path.exists(os.path.join(folder, f)): os.chmod(os.path.join(folder, f), 0o600)
+
 if __name__ == '__main__':
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('do', choices=['count', 'read', 'sorted']); a.add_argument('out')
     a.add_argument('--from', dest='start'); a.add_argument('--to', dest='end'); a.add_argument('--claude'); a.add_argument('--codex'); a.add_argument('--events'); a.add_argument('--tz'); a.add_argument('--prices'); a.add_argument('--n', type=int, default=40)
-    o = a.parse_args(); {'count': count, 'read': read_some, 'sorted': by_sort}[o.do](o)
+    o = a.parse_args(); lock(o.out); {'count': count, 'read': read_some, 'sorted': by_sort}[o.do](o)

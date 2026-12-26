@@ -58,12 +58,13 @@ Look at every card yourself before you post it. The check finds the names you li
 ## Try it with invented records
 
 ```bash
-python3 ai-wrapped/scripts/make_sample.py /tmp/sample
-python3 ai-wrapped/scripts/count.py count /tmp/counted --claude /tmp/sample
-node ai-wrapped/scripts/studio.mjs new /tmp/page --sample
+mkdir -p ~/ai-wrapped-try
+python3 ai-wrapped/scripts/make_sample.py ~/ai-wrapped-try/sample
+python3 ai-wrapped/scripts/count.py count ~/ai-wrapped-try/counted --claude ~/ai-wrapped-try/sample
+node ai-wrapped/scripts/studio.mjs new ~/ai-wrapped-try/page --sample
 ```
 
-Then open `/tmp/page/index.html`.
+Then open `~/ai-wrapped-try/page/index.html`.
 
 ## Licence
 
